@@ -122,7 +122,7 @@ Camera コンポーネントの Clear Flags が既定で Skybox になってい�
 
 # 準備
 
-[GameDev1-3-1.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2021/raw/master/UnityPackages/GameDev1-3-1.unitypackage) をダウンロードしてプロジェクトにインポートする。
+[GameDev1-3-1.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2022/raw/master/UnityPackages/GameDev1-3-1.unitypackage) をダウンロードしてプロジェクトにインポートする。
 
 CharacterMove シーンを実行し、WASD で操作できることを確認する。
 
