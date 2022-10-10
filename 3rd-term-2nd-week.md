@@ -209,7 +209,7 @@ Rigidbody の Collision Detection を Discrete から Continuous に変えると
 
 Assets/3-2 Shooting/Shooter シーンを開き、左クリックで弾を飛ばしてみましょう。BulletPrefab の Bullet Controller - Speed により弾の速度を変えられるので、弾の速度や Collision Detection の設定を変えて、「弾がすり抜ける」様子を観察してみましょう。
 
-右クリックすると、Raycast による当たり判定を行います。Cinemachine を使って FPS のようなカメラを作るとよいでしょう。
+右クリックすると、Raycast による当たり判定を行います。Raycast での当たり判定は画面上の照準に対して行うので、Cinemachine を使って FPS のようなカメラを作りましょう。
 
 FPS のような動きをさせる場合は、Main Camera のやや右下・やや前方に Empty Object を作り、それを Muzzle とするとよいでしょう。
 
