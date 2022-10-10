@@ -15,7 +15,7 @@
    1. [Five Seamless Tileable Ground Textures](https://assetstore.unity.com/packages/2d/textures-materials/floors/five-seamless-tileable-ground-textures-57060) アセット
    2. [Pack Gesta Furniture #1](https://assetstore.unity.com/packages/3d/props/furniture/pack-gesta-furniture-1-28237) アセット
    3. [Free HDR Sky](https://assetstore.unity.com/packages/2d/textures-materials/sky/free-hdr-sky-61217) アセット
-   4. [GameDev1-3-2.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2021/raw/master/UnityPackages/GameDev1-3-2.unitypackage) パッケージ
+   4. [GameDev1-3-2.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2022/raw/master/UnityPackages/GameDev1-3-2.unitypackage) パッケージ
    5. ProBuilder パッケージ（既に入っている場合は何もしなくてよい）
 
 # マテリアル/テクスチャ/シェーダー
