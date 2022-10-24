@@ -11,7 +11,7 @@
      - 適切な名前が思いつかない時は gamedev1-3d にするとよいでしょう
 2. 以下をインポートします
    1. [Basic Motions Free](https://assetstore.unity.com/packages/3d/animations/basic-motions-free-154271) アセット（既に入っている場合は何もしなくてよい）
-   1. [GameDev1-3-4.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2021/raw/master/UnityPackages/GameDev1-3-4.unitypackage) パッケージ
+   1. [GameDev1-3-4.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2022/raw/master/UnityPackages/GameDev1-3-4.unitypackage) パッケージ
    1. ProBuilder パッケージ（既に入っている場合は何もしなくてよい）
 
 # 説明
