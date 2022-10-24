@@ -13,7 +13,7 @@
    1. ProBuilder パッケージ※
    2. Cinemachine パッケージ※
    3. [Basic Motions Free](https://assetstore.unity.com/packages/3d/animations/basic-motions-free-154271) アセット※
-   4. [GameDev1-3-5.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2021/raw/master/UnityPackages/GameDev1-3-5.unitypackage) パッケージ
+   4. [GameDev1-3-5.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2022/raw/master/UnityPackages/GameDev1-3-5.unitypackage) パッケージ
 3. Assets/3-5 Melee Attack/MeleeAttack シーンを開いて実行できるか確認して下さい
 
 # 近接攻撃の作り方（アニメーション イベント）
