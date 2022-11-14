@@ -9,7 +9,7 @@
 - [[3rd-term-4th-week]] - IK
 - [[3rd-term-5th-week]] - 近接攻撃の作り方（アニメーション イベント）
 - [[3rd-term-6th-week]] - ナビゲーション システム（ナビメッシュ）
-- [[3rd-term-7th-week]] - オブジェクト（キャラクター）を動かす方法いろいろ
+- [3rd-term-7th-week](http://bboydaisuke.wp.xdomain.jp/2021/11/25/object-movement/) - オブジェクト（キャラクター）を動かす方法いろいろ
 
 ## 第4ターム
 - [4th-term-1st-week](http://bboydaisuke.wp.xdomain.jp/timeline101/) - Timeline
