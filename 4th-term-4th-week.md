@@ -1,12 +1,32 @@
-NCMB[^1] には [このような機能](https://mbaas.nifcloud.com/function.htm)がある。
+NCMB (Nifty Cloud Mobile Backend) は Unity 等で作ったアプリケーションから簡単にサーバーにアクセスできる機能と、サーバー機能を提供するミドルウェア＋サービスである。
 
-まず、「データストア」機能を使って「ハイスコア ランキング機能」を作ってみる。ランキング機能とはどういう性質があるかというと、「ユーザーに依存しない情報」である。つまり、全てのユーザーに同じ情報を提供しているということである。
+主に以下のような機能がある。
+
+1. 認証機能（会員管理・認証、SNS 連携）
+   ID/パスワードによる認証・メールアドレス認証・facebook/twitter アカウントによる OAuth 認証（※１）ができて、ユーザーに関連付けたデータをサーバー上に保存したり、サーバーに保存したデータをダウンロードできる。
+   例えば、ユーザー名・持ち物・所持金や経験値等のゲームデータをサーバーに保存できる。
+2. ゲームからサーバー上にデータを保存する（データストア）
+   ユーザーに関連付けられていないデータをサーバーに保存できる。例えばスコアをアップロードしてランキングを作ることができる。
+3. ゲームからサーバー上にファイルを保存できる（ファイルストア）
+   画像ファイルなど、ファイル単位で扱いたいデータをサーバーにアップロードして保存できる。
+4. サーバーサイドスクリプトをサーバーに保存し、実行して結果を返すことができる（スクリプト）
+   JavaScript または Ruby でサーバーで動作して結果を返すプログラムを作れる。例えばガチャのプログラムをサーバー側で動作させることができる。このようにしておけば、確率の変更や結果の調整などをサーバー側で変更するだけで（Unity アプリをビルド・配布しなおすことなく）できるようになる。
+5. GPS を使った位置情報管理機能（位置情報検索）（※２）
+6. プッシュ通知（※２）
+
+**参考**
+
+- [NCMB 機能一覧](https://mbaas.nifcloud.com/function.htm)
+
+まずは、「データストア」機能を使って「ハイスコア ランキング機能」を作ってみる。ランキング機能とはどういう性質があるかというと、「ユーザーに依存しない情報」である。つまり、全てのユーザーに同じ情報を提供しているということである。
 
 このような場合、ユーザーに「ログイン」をさせる必要はない。（今回はランクインした時に名前を入力させる）
 
-今回のような「ユーザーに依存しない情報」を保存・読み込みさせるだけならば、ラムダ式さえ使えれば非常に簡単に機能を作ることができる。
+今回のような「ユーザーに依存しない情報」を保存・読み込みさせるだけならば、<u>デリゲートによるコールバック関数の引き渡しさえ使えれば</u>非常に簡単に機能を作ることができる。
 
-[^1]: Nifty Cloud Mobile Backend
+（※１）Google アカウントでの認証もサポートされているとサイトに書かれているが、現時点では（2023年1月）Unity からその機能を使うことはできない。
+
+（※２）スマホアプリのみ使用可能
 
 # NCMB のアカウントを作る
 
@@ -16,15 +36,17 @@ NCMB[^1] には [このような機能](https://mbaas.nifcloud.com/function.htm)
 
 # ゲームをインポートする
 
-1. 新しくプロジェクトを作り、[ranking.unitypackage](https://github.com/dsuz/network-game-dev-2021/raw/master/UnityPackages/ranking.unitypackage) をインポートする
-2. [NCMB の github リポジトリ](https://github.com/NIFCloud-mbaas/ncmb_unity/releases)から最新版の SDK （Zip ファイル）をダウンロードする
-3. ダウンロードした zip ファイルを展開し、得られた unitypackage ファイルをプロジェクトにインポートする
-4. SimpleShooter シーンに新しく NCMBSettings という名前のオブジェクトを作る（※）
-5. NCMBSettings に NCMB Settings コンポーネントを追加し、Application Key と Client Key を設定する
+1. プロジェクトに [NCMB の github リポジトリ](https://github.com/NIFCloud-mbaas/ncmb_unity/releases) から最新版の SDK  (Software Development Kit) をダウンロードする
+   - または、[Package Manager から URL を指定して](https://mbaas.nifcloud.com/doc/current/introduction/quickstart_unity.html#%E6%96%B9%E6%B3%952.%20Unity%20Package%20Manager%E3%81%A7SDK%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B)パッケージとして機能を追加できる
+   - Package Manager を使うと Assets フォルダではなく Library フォルダに SDK を入れるので、なにかと都合が良い
+
+2. [GameDev1-4-4.unitypackage](https://github.com/dsuz/unity-game-dev1-3d-2022/raw/master/UnityPackages/GameDev1-4-4.unitypackage) をインポートする
+3. SimpleShooter シーンに新しく NCMBSettings という名前のオブジェクトを作る（※）
+4. NCMBSettings に NCMB Settings コンポーネントを追加し、Application Key と Client Key を設定する
    - ブラウザに表示された NCMB の画面からコピペする
    - ![](https://user-images.githubusercontent.com/4126881/68544210-1fe98780-0404-11ea-9707-d194d7702bbe.png)
-6. ゲームをプレイしてランクインする
-7. NCMB にログインして「データストア」から HighScore を見て、データが登録されていることを確認する
+5. ゲームをプレイしてランクインする
+6. NCMB にログインして「データストア」から HighScore を見て、データが登録されていることを確認する
 
 （※）名前に依存しているので、必ず "NCMBSettings" という名前のオブジェクトに NCMB Settings コンポーネントを追加すること
 
@@ -32,12 +54,52 @@ NCMB[^1] には [このような機能](https://mbaas.nifcloud.com/function.htm)
 
 TestRanking シーンを開いてボタンを押すことで、ランキングのロードとハイスコアの追加を行うことができる。ここでランキングのテストをしながら RankingManager.Entry() と RankingManager.GetRanking() を読むことで、「サーバーへのデータのセーブ・ロード」をどのように実装するか知ることができる。
 
-# 課題
-
-自分の作っているゲームに NCMB を使って「ユーザーに依存しない情報」をセーブ・ロードして、何か機能を作れ。
-
 # 参考
 
 - [NCMB クイックスタート](https://mbaas.nifcloud.com/doc/current/introduction/quickstart_unity.html)
 - [ランキングを作る](https://mbaas.nifcloud.com/doc/current/datastore/ranking_unity.html)
 - [NCMB サンプル&チュートリアル](https://mbaas.nifcloud.com/doc/current/tutorial/tutorial_unity.html)
+- [NCMB リファレンス](https://nifcloud-mbaas.github.io/ncmb_unity/)
+
+# その他
+
+サーバーを（低価格もしくは無料で）提供するサービスはいくつかあるのでおおまかな比較をしておく。
+
+1. NCMB
+   - 良い点
+     - 日本製であり、日本語の説明が丁寧で豊富
+     - 小規模開発あるいは開発環境程度なら無料で使える
+     - 無料プランで始める場合にクレジットカード情報が必要ない
+2. Firebase
+   - 良い点
+     - 無料プランで始める場合にクレジットカード情報が必要ない
+3. AWS
+   - 良い点
+     - ゲーム業界・IT業界でかなり普及しているので、使えると就職でとても有利
+     - 普及率が高いので資料が豊富（paiza の講座もある）
+     - 開発環境としての最小限の環境なら１年間無料で使える
+   - 良くない点
+     - アカウント作成にクレジットカードが必要
+     - 具体的な機能は提供していないので、機能や通信処理などは全て自分で作らなければならない
+4. Unity ゲーミングサービス
+   - 良くない点
+     - リリースされたばかりで資料が少ない
+5. Photon（データ保存機能はない、同期機能のみ提供する
+   - 良い点
+     - 広く普及しており、資料が豊富
+     - 同時接続クライアント数が50までは無料で使える
+     - 無料プランで始める場合にクレジットカード情報が必要ない
+   - 良くない点
+     - 公式のマニュアルが良くない
+6. モノビットエンジンクラウド（Photon と同様の機能）
+   - 良い点
+     - 日本製であり、日本語の説明が丁寧で豊富
+7. Azure Playfab（NCMB + Photon のような機能）
+   - 良い点
+     - ゲームに特化しており、ゲームで使いそうな機能が揃っている
+   - 良くない点
+     - 日本語マニュアルが少ない
+
+# 続き
+
+続いて認証機能を使ってみましょう。[こちら](https://github.com/dsuz/network-game-dev-2021/wiki/NCMB-%E3%82%92%E4%BD%BF%E3%81%A3%E3%81%A6%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E6%A9%9F%E8%83%BD%E3%82%92%E5%AE%9F%E8%A3%85%E3%81%99%E3%82%8B)で説明しています。
