@@ -100,9 +100,78 @@
 
 # ActorNumber を使ってユーザーを区別する
 
-# RPC を使ってリモートのメソッドを呼び出す
+**4-5 PUN2/4 ActorNumber/ActorNumber** シーンを開いて実行する。実行出来たらビルドして複数のクライアントを起動する。
+
+すると、入室順に番号が振られる。この番号は Photon の機能で ActorNumber というルームに入室順に振られる番号を表示している。
+
+ポイントは CicleController.Start() 内で ActorNumber（プレイヤーのルーム内 ID）を取得するところです。
+
+プレイヤーが途中で抜けた場合はその ActorNumber は欠番となる。（例: プレイヤー 1, 2, 3, 4 が居て、2 が抜けた後、その次に参加したプレイヤーには 5 が振られる）
+
+ActorNumber は入室した時に振られるので、それ以前に取得しようとしても -1 が返ってくる。
+
+２人プレイの場合は、２人のプレイヤーを区別するためには「マスターのクライアント」と「マスターではないクライアント」を区別するだけでよかった。しかし、３人以上になるとそれは使えない。ActorNumber というルーム内でプレイヤーを区別する ID を使って識別しなければならなくなる。
 
 # Event を使って他のクライアントに通知を送る
+
+## Event の動作を確認する
+
+1. **4-5 PUN2/5 Event/Event** シーンを開いて実行する
+2. 入室したら Raise Event ボタンをクリックする
+3. ボタンを押すたびに Console と画面に２つのログが追加されていれば正しく動作している
+4. ビルドして 2つ（以上）クライアントを起動し、片方のクライアントで発生したイベントを他方のクライアントで受け取れることを確認する
+   - [ログを調べる](https://github.com/dsuz/network-game-dev-1st-term-2020/wiki/1st-term-3rd-week#ログを調べる) を参照して、Tail でログをウォッチしてもよい
+
+## Event の実装方法
+
+全体的に namespace があちこちに飛んでいるのでコーディング時には注意が必要である。基本的には Photon.Realtime, ExitGames.Client.Photon, Photon.Pun の３つを参照するとよい。詳細は以下の通り。
+
+### Event を起こす (Raise/Fire)
+
+RaiseEvent.cs に実装されている。イベントを起こすのに必要なことは以下の通り。
+
+1. [Photon.Pun.PhotonNetwork.RaiseEvent()](https://doc-api.photonengine.com/ja-jp/pun/v2/class_photon_1_1_pun_1_1_photon_network.html#af05461cb7a83c79bbd206bb2ed2a07b8) メソッドを呼び出すことでイベントを起こせる
+2. PhotonNetwork.RaiseEvent のパラメータの型は以下になる
+   - [Photon.Realtime.RaiseEventOptions](https://doc-api.photonengine.com/ja-jp/pun/v2/class_photon_1_1_realtime_1_1_raise_event_options.html) （誰に送るかはここで指定する）
+   - ExitGames.Client.Photon.SendOptions（リファレンスは見つからなかった）
+
+その他の注意事項は以下の通り。
+
+- イベントコードは 0~199 の範囲で指定できる
+- RaiseEventOptions.Receiver に [ReceiverGroup](https://doc-api.photonengine.com/ja-jp/pun/v2/namespace_photon_1_1_realtime.html#a8058430b43015a65b81946afb4017e41) を指定することで、All, Others, MasterClient から誰がイベントを受け取るのか指定できる
+- イベントコード 200 以降は Photon のシステムが利用している
+  - そのため 200 以降のイベントコードは指定できない（指定すると警告が出力され、イベントは発生しない）
+- イベントを起こすコンポーネントは MonoBehaviourPunCallbacks を継承する必要はないし、オブジェクトに Photon View をアタッチしたりする必要はない
+  - シンプルに PhotonNetwork.RaiseEvent を呼び出せばよい
+
+### Event を受け取る (Receive)
+
+イベントを受け取る方法は以下の２通りのやり方がある。
+
+#### IOnEventCallback インターフェイスでコールバックを受ける
+
+ReceiveEventA.cs に実装されている。イベントを受け取るのに必要な事は以下の通り。
+
+1. MonoBehaviour の代わりに Photon.Pun.MonoBehaviourPunCallbacks クラスを継承する
+2. [Photon.Realtime.IOnEventCallback](https://doc-api.photonengine.com/ja-jp/pun/v2/interface_photon_1_1_realtime_1_1_i_on_event_callback.html) インターフェイスも継承し、クラスに IOnEventCallback.OnEvent(ExitGames.Client.Photon.EventData) を実装する
+3. イベントが Raise されると OnEvent メソッドが呼ばれる
+
+注）イベントコードは EventData.Code プロパティ（型は byte）で受け取れるが、これが 200 以上のイベントは Photon のシステムイベントであるためハンドルしなくてよい
+
+#### PhotonNetwork.NetworkingClient.EventReceived に「呼び出されるメソッド」を登録する
+
+ReceiveEventB.cs に実装されている。イベントを受け取るのに必要な事は以下の通り。
+
+1. ExitGames.Client.Photon.EventData 型の変数をパラメータとして受け取るメソッドを定義する
+2. 定義したメソッドを [PhotonNetwork](https://doc-api.photonengine.com/en/pun/v2/class_photon_1_1_pun_1_1_photon_network.html).NetworkingClient.[EventReceived](https://doc-api.photonengine.com/ja-jp/pun/v2/class_photon_1_1_realtime_1_1_load_balancing_client.html#afd506174aa1879a27668ca1252913619) イベントに登録する
+3. イベントが Raise されると「登録したメソッド」が呼ばれるので、呼ばれた時の処理を実装する
+
+注）
+
+- イベントコードは EventData.Code プロパティ（型は byte）で受け取れるが、これが 200 以上のイベントは Photon のシステムイベントであるためハンドルしなくてよい
+- イベントを起こすコンポーネントは MonoBehaviourPunCallbacks を継承する必要はないし、オブジェクトに Photon View をアタッチしたりする必要はない
+
+# RPC を使ってリモートのメソッドを呼び出す
 
 # ターン制ネットワークゲームを作る
 
