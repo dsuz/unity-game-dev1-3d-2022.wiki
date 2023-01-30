@@ -211,10 +211,6 @@ RPC を使うと、リモートコンピュータのメソッドを呼び出す�
 
 - [同期2 : RPC](https://zenn.dev/o8que/books/bdcb9af27bdd7d/viewer/2e3520)
 
-# ターン制ネットワークゲームを作る
-
-# ターン制ゲームをデザインするのは難しい
-
 # カスタム プロパティ
 
 カスタム プロパティを使うと、ルームやプレイヤーのオブジェクトにプロパティを追加することができる。このカスタム プロパティは以下の特徴がある。
@@ -227,7 +223,7 @@ RPC を使うと、リモートコンピュータのメソッドを呼び出す�
 - [同期3 : カスタムプロパティ](https://zenn.dev/o8que/books/bdcb9af27bdd7d/viewer/18e958)
   - 一つのルームで複数のプレイヤーがスコアを競う時の順位表の作り方がカスタム プロパティの使用例として詳しく説明されています
 
-## サンプルを試してみる
+## サンプルを試す
 
 **4-5 PUN2/6 Custom Properties/Custom Properties** シーンを開いて実行する。実行出来たらビルドして複数のクライアントを起動する。このサンプルでは以下のようにして、クライアント間でのライフの表示を同期している。
 
@@ -236,5 +232,102 @@ RPC を使うと、リモートコンピュータのメソッドを呼び出す�
 3. ライフの数値が減ると、オーナーはカスタム プロパティ "Life" の値を更新する。
 4. カスタム プロパティを更新すると、その通知は TankLifeUI で受け取る。TankLifeUI では、更新されたカスタム プロパティの値でプレイヤー上部に表示された残りライフの値を更新する。
 
+# ターン制ネットワークゲームを作る
 
+## サンプルを試す
 
+**4-5 PUN2/7 TurnBased/TicTacToe** シーンを開いて実行する。実行出来たらビルドして複数のクライアントを起動する。画面に表示された説明通りにゲームが動くことを確認して下さい。
+
+## 仕組み・用語について
+
+1. ターンベースのゲームを作るために、以下のクラス・インターフェイスを使う
+
+   - [Photon.Pun.UtilityScripts.PunTurnManager クラス](https://doc-api.photonengine.com/en/pun/v2/class_photon_1_1_pun_1_1_utility_scripts_1_1_pun_turn_manager.html)（コンポーネント）
+   - [Photon.Pun.UtilityScripts.IPunTurnManagerCallbacks インターフェイス](https://doc-api.photonengine.com/en/pun/v2/interface_photon_1_1_pun_1_1_utility_scripts_1_1_i_pun_turn_manager_callbacks.html)
+
+2. 上記のクラス・インターフェイスで提供する「ターン」の機能とは、「１ターンですべてのプレイヤーの行動が終わったら、次のターンになり、ターン２となる」という意味である
+
+   - 従って、単に「ターン」という場合は、「すべてのプレイヤーが１回行動することができるフェーズ」を表す
+   - 今回は「プレイヤーを交互に行動させる」タイプのターンベースゲームであるが、「ターン」という言葉と区別するために、「各プレイヤーが一回行動するフェーズ」の事は「自分のターン」と呼ぶ
+   - ![](https://user-images.githubusercontent.com/4126881/68190975-d3600f80-fff1-11e9-8492-de9d41d1f006.png)
+
+   
+
+## ターンベースゲームの作り方
+
+ターンベースゲームに必要な機能を作るには、以下を行う必要がある。
+
+### 「自分のターン」は終了せずにメッセージを送る
+
+各プレイヤーは [PunTurnManager.SendMove(object move, bool finished)](https://doc-api.photonengine.com/en/pun/v2/class_photon_1_1_pun_1_1_utility_scripts_1_1_pun_turn_manager.html#a375e2bed300efd55ea86ca8829b13327) メソッドを呼ぶことで各クライアントにメッセージを送ることができる。この時、送りたいメッセージを引数 move に渡す。引数 finished に false を渡すことで、「自分のターン」は終了せずにメッセージのみを送ることができる。
+
+今回の TicTacToe では、「自分のターン」が終了するまでは〇/×を置く位置を何度も変えることができるが、これは「自分のターン」を終了せずにメッセージを送って実現している。サンプルでは TicTacToeManager.Move() でそれをやっている。
+
+PunTurnManager.SendMove() を呼ぶと、コールバック関数 IPunTurnManagerCallbacks.OnPlayerMove() が呼ばれ、引数としてメッセージを受け取ることができる。コールバック関数は自分自身を含む全てのクライアントで呼ばれることに留意すること。
+
+なお、引数 move は object 型であるが、基本的な型のオブジェクトは入れることができる。しかし、自分で作ったクラスを入れたい場合はシリアル化・逆シリアル化の処理を自分で作らなくてはならない。（大抵は json にシリアライズしてメッセージを送受信するでしょう）
+
+### 「自分のターン」の終了を通知する
+
+各プレイヤーは、そのターンでの自分の行動を終了する時、[PunTurnManager.SendMove(object move, bool finished)](https://doc-api.photonengine.com/en/pun/v2/class_photon_1_1_pun_1_1_utility_scripts_1_1_pun_turn_manager.html#a375e2bed300efd55ea86ca8829b13327) に引数 finished に true を渡すことで、自分のターンの終了を知らせることができる。
+
+サンプルでは TicTacToeManager.EndTurn() でそれをしている。
+
+### ターン関連のコールバック関数を実装する
+
+[IPunTurnManagerCallbacks インターフェイス](https://doc-api.photonengine.com/en/pun/v2/interface_photon_1_1_pun_1_1_utility_scripts_1_1_i_pun_turn_manager_callbacks.html)には、以下の「イベント発生時に呼び出されるコールバック関数」が定義されているので、それを実装する。
+
+- OnTurnBegins(int turn)
+  - ターンが始まった時に呼ばれる
+  - turn でターン番号が渡される
+  - ターン番号は 1 から始まり、2, 3, 4, ... とターン毎にインクリメントする
+- OnPlayerFinished(Photon.Realtime.Player player, int turn, object move)
+  - プレイヤーがそのターンでの自分の行動（自分のターン）を終了した時に呼ばれる
+  - プレイヤーは自分のターンを終了する時、PunTurnManager.SendMove 関数の第二引数に true を渡して呼び出す
+  - player には行動を終了したプレイヤーの情報が渡されてくる
+  - move には PunTurnManager.SendMove 関数の第一引数に渡した値が渡されてくる
+- OnPlayerMove(Photon.Realtime.Player player, int turn, object move)
+  - プレイヤーが PunTurnManager.SendMove を「自分のターンを終了せずに」呼んだ時に呼ばれる
+- OnTurnCompleted(int turn)
+  - 全てのプレイヤーが「自分のターン」を終了し、「ターン」が終了した時に呼ばれる
+- OnTurnTimeEnds(int turn)
+  - PunTurnManager.TurnDuration に設定した「ターンの制限時間（秒）」が経過した時に呼ばれる
+  - PunTurnManager.TurnDuration に 0 を設定して無制限にすることはできない
+
+サンプルでは TicTacToeManager に上記のメソッドを実装している。
+
+### PunTurnManager コンポーネントを準備する
+
+PunTurnManager はコンポーネントであるため、適当な GameObject に追加して準備しておく必要がある。また、自分のターン終了を通知する時にはコンポーネントのインスタンスに対して SendMove 関数を呼ぶ必要がある。
+
+この時に注意することは以下の通り。
+
+- PunTurnManager コンポーネントはルーム入室後に Active/enabled にすること
+  - そうしないとエラーが出力される
+  - そのためには以下のどちらかの方法をとる
+    - PunTurnManager コンポーネントを GameObject に追加しておき、ルーム入室後にコンポーネントを enabled にする
+    - ルーム入室後に GameObject.AddComponent 関数を使って PunTurnManager コンポーネントを追加する
+  - サンプルでは前者の方法を取っていて、NetworkGameManagerTurnBased.SetupTurnManager() でそれをしている
+
+### PunTurnManager のインスタンスに対してコールバックのリスナーを登録する
+
+[PunTurnManager.TurnManagerListener](https://doc-api.photonengine.com/en/pun/v2/class_photon_1_1_pun_1_1_utility_scripts_1_1_pun_turn_manager.html#adc5120128eb528b2002bbe7031f81527) に、IPunTurnManagerCallbacks インターフェイスを継承したクラスのインスタンスを代入する。これにより、そのインスタンスでは先で実装したターン関連のコールバック関数が呼ばれるようになる。
+
+今回は NetworkGameManagerTurnBased.SetupTurnManager() でそれをしている。
+
+## まとめ
+
+![](https://user-images.githubusercontent.com/4126881/68197214-31462480-fffd-11e9-8e24-baa3517b308f.png)
+
+# ターン制ゲームをデザインするのは難しい
+
+ターン制のコンピュータゲームを開発するのは難しいです。特に、ゲームのルールを作る際に、ゲームエンジンにはそれを楽にする機能がなく、すべてをプログラミングしなければなりません。物理エンジンを使ったアクションゲームなどはゲームエンジンの機能をうまく組み合わせることで比較的簡単に作ることができますが、ターン制ゲームについてはそういうわけにはいきません。また、いきなりプログラミングし始めても、そのゲームが面白いかどうかわかりません。
+
+一つの案として、以下のような作り方をするとよいと思います。
+
+1. コンピュータを使わずに実物のボードゲームやカードゲームを作る
+2. 遊びながらルールを改善する
+3. ルールの中にコンピュータでプログラミングしづらいものがあったら、プログラミングしやすいルールに変更できないか検討する
+4. 面白く、かつプログラミングできそうなゲームができたら、アプリ開発をスタートする
+
+技術の学習を目的としているならば、既存のカードゲーム特にトランプゲームなどよいと思います。[アセット](https://assetstore.unity.com/packages/3d/props/tools/free-playing-cards-pack-154780)もあります。ポーカーやブラックジャックなど、多くの人がルールを知っていて、かつルールが単純なものがよいでしょう。またはオセロなどもよいでしょう。挑戦したいならチェスなどもよいと思います。将棋や麻雀はルールが難しいです。
