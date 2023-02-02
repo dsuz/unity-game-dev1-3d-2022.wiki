@@ -21,6 +21,7 @@
 
 ## その他の練習問題
 - [[練習問題1]]
+- [[練習問題2]]
 
 # 参考資料
 - [昨年度の内容](https://github.com/dsuz/unity-game-dev1-3d-2021/wiki)
