@@ -15,4 +15,4 @@
    1. ProBuilder パッケージ（既に入っている場合は何もしなくてよい）
 
 # 説明
-説明は [こちら](http://bboydaisuke.wp.xdomain.jp/2021/10/21/ik/#IK_%E3%81%A8%E3%81%AF) を参照してください。
+説明は [こちら](https://bboydaisuke.cloudfree.jp/2021/10/21/ik/#IK_%E3%81%A8%E3%81%AF) を参照してください。
