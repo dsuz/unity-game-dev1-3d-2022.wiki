@@ -136,8 +136,8 @@ CharacterMove シーンを実行し、WASD で操作できることを確認す�
 
 これまで学んだことで、「キャラクターやオブジェクトはカメラの挙動を考慮して動かさなくてはならない」ことを学びました。カメラの挙動を考慮した動きが実現できた所で、次はカメラを動かしましょう。カメラについては以下のリンク先の教材を使います。
 
-1. [Unity Cinemachine 入門1 – 自動的にキャラクターを追いかけるカメラを作る (2D/3D)](http://bboydaisuke.wp.xdomain.jp/2020/06/04/post-308/)
-2. [Unity Cinemachine 入門2 – FPS カメラを作る](http://bboydaisuke.wp.xdomain.jp/2020/06/05/post-313/)
-3. [Unity Cinemachine 入門3 – 仮想カメラを切り替える](http://bboydaisuke.wp.xdomain.jp/2020/06/12/post-331/)
-4. [Unity Cinemachine 入門5 – Freelook Camera を使う](http://bboydaisuke.wp.xdomain.jp/2020/06/12/post-339/)
+1. [Unity Cinemachine 入門1 – 自動的にキャラクターを追いかけるカメラを作る (2D/3D)](http://bboydaisuke.cloudfree.jp/2020/06/04/post-308/)
+2. [Unity Cinemachine 入門2 – FPS カメラを作る](http://bboydaisuke.cloudfree.jp/2020/06/05/post-313/)
+3. [Unity Cinemachine 入門3 – 仮想カメラを切り替える](http://bboydaisuke.cloudfree.jp/2020/06/12/post-331/)
+4. [Unity Cinemachine 入門5 – Freelook Camera を使う](http://bboydaisuke.cloudfree.jp/2020/06/12/post-339/)
 
