@@ -9,12 +9,12 @@
 - [[3rd-term-4th-week]] - IK
 - [[3rd-term-5th-week]] - 近接攻撃の作り方（アニメーション イベント）
 - [[3rd-term-6th-week]] - ナビゲーション システム（ナビメッシュ）
-- [3rd-term-7th-week](http://bboydaisuke.wp.xdomain.jp/2021/11/25/object-movement/) - オブジェクト（キャラクター）を動かす方法いろいろ
+- [3rd-term-7th-week](http://bboydaisuke.cloudfree.jp/2021/11/25/object-movement/) - オブジェクト（キャラクター）を動かす方法いろいろ
 
 ## 第4ターム
-- [4th-term-1st-week](http://bboydaisuke.wp.xdomain.jp/timeline101/) - Timeline
+- [4th-term-1st-week](http://bboydaisuke.cloudfree.jp/timeline101/) - Timeline
 - [[4th-term-2nd-week]] - OpenUPM, アニメーション レイヤー, アバターマスク, ブレンドツリー
-- [4th-term-3rd-week](http://bboydaisuke.wp.xdomain.jp/post-363/) - Audio Mixer
+- [4th-term-3rd-week](http://bboydaisuke.cloudfree.jp/post-363/) - Audio Mixer
 - [[4th-term-4th-week]] - NCMB (Nifty Cloud Mobile Backend) を使ってサーバーにデータを保存する
 - [[4th-term-5th-week]] - PUN2 (Photon Unity Networking 2)
 - [[4th-term-6th-week]] - 審査会に向けて
